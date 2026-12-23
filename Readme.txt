@@ -1,0 +1,29 @@
+Pause 3.1 for Windows 10 and 11
+
+Extract the ZIP and run Install.cmd after your current break ends.
+The release includes Pause.exe. Source builds use the Windows .NET Framework compiler.
+Approve the Windows prompt if needed to update the logon task.
+
+Open Pause on the desktop. Choose 15, 30, 45, 60, 75 or 90 minutes.
+Click Start Break or press Enter. Before starting, you can click Cancel or
+press Escape to close the picker. Try Pause - 5 second test for a preview.
+
+During a break, the countdown covers all monitors. Pause blocks ordinary
+keyboard and mouse input. There is no in-app shortcut to end a break early.
+Windows security controls (Ctrl+Alt+Delete) remain available. System tools,
+privileged apps, touch, stylus and other input devices can bypass the overlay.
+
+When time expires, input is released. Click Done to stop the music and exit.
+The celebration shows the planned duration, including time asleep or powered off.
+Pause does not track activity. Signing back in resumes the saved deadline.
+A session from an older version may finish without a duration label.
+
+For upgrade compatibility, Pause uses the existing %LOCALAPPDATA%\Lock20
+folder and Lock20-Resume task name. Use the new Pause desktop shortcut.
+To uninstall, remove the task named in task-name.txt in Task Scheduler,
+then delete the installation folder and the two Pause desktop shortcuts.
+
+Select Check for Updates in the duration picker and confirm to install a new
+release. Pause checks the executable against the SHA-256 value published
+with the release, then restarts. The previous binary is kept as Pause.previous.
+An excerpt of the Triumphal March from Aida plays once when the break ends.

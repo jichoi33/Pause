@@ -1,2 +1,15 @@
 # Pause
-A minimal timed screen break app for Windows.
+
+A minimal screen break timer for Windows 10 and 11. Choose 15, 30, 45, 60, 75 or 90 minutes. Pause shows the remaining time on all monitors, then celebrates the completed break.
+
+## Install
+
+Download [Pause-Windows.zip](https://github.com/jichoi33/Pause/releases/latest/download/Pause-Windows.zip), extract it and run Install.cmd. Open **Pause** on the desktop. The five-second shortcut previews the break and completion screens. Installation registers a per-user sign-in task. To build from source, run Build.cmd on Windows. See [Readme.txt](Readme.txt) for details and removal instructions.
+
+## Update
+
+Choose **Check for Updates** in the duration picker. Confirm the version to download and restart. Pause verifies the release checksum and assembly version before replacing the executable. It contacts GitHub only when requested. The completion sound is a [synthesized excerpt of Verdi’s Aida](MUSIC.md).
+
+## Publish
+
+Change the assembly version in Pause.cs to a new X.Y.Z.0 and push to main. GitHub Actions builds the Windows executable and publishes vX.Y.Z with a checksum manifest and an installation ZIP. Existing releases are skipped. The updater covers the executable. Changes to the sign-in task or external assets may require running the installer.
