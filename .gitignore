@@ -4,3 +4,11 @@
 *.previous
 *.new
 Pause.version
+*.mp3
+*.MP3
+*.WAV
+*.dll
+.build/
+settings.bin
+current.txt
+Sound/

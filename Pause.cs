@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyVersion("3.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("3.3.0.0")]
 
 // Windows/.NET Framework 4.x. Installer registers a per-user logon task.
 // No services or system policies are modified.
@@ -21,6 +21,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        AppDomain.CurrentDomain.AssemblyResolve += ResolveDecoder;
         if (args.Length == 4 && args[0] == "--apply-update")
         {
             Updates.Apply(args);
@@ -88,6 +89,17 @@ internal static class Program
                     "Pause", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { mutex.ReleaseMutex(); }
+        }
+    }
+
+    internal static System.Reflection.Assembly ResolveDecoder(object sender, ResolveEventArgs args)
+    {
+        if (new System.Reflection.AssemblyName(args.Name).Name != "NLayer") return null;
+        using (Stream resource = typeof(Program).Assembly.GetManifestResourceStream("NLayer.dll"))
+        using (MemoryStream data = new MemoryStream())
+        {
+            resource.CopyTo(data);
+            return System.Reflection.Assembly.Load(data.ToArray());
         }
     }
 
@@ -241,6 +253,13 @@ internal sealed class DurationDialog : Form
         Controls.Add(start);
         AcceptButton = start;
         CancelButton = cancel;
+        ActionButton sound = new ActionButton("Sound", false, new Rectangle(340, 70, 90, 32), 11);
+        sound.BackColor = Surface;
+        sound.Click += delegate
+        {
+            using (SoundDialog dialog = new SoundDialog()) dialog.ShowDialog(this);
+        };
+        Controls.Add(sound);
         AddUpdateButton();
         ActiveControl = options[0];
     }
@@ -484,7 +503,7 @@ internal sealed class DurationDialog : Form
         }
     }
 
-    private sealed class ActionButton : Button
+    internal sealed class ActionButton : Button
     {
         private readonly bool primary;
         private readonly int designWidth;
@@ -1151,33 +1170,5 @@ internal sealed class BreakWindow : Form
     {
         if(disposing) { animation.Stop(); animation.Dispose(); motionClock.Stop(); if (music != null) music.Dispose(); }
         base.Dispose(disposing);
-    }
-}
-
-internal sealed class CelebrationMusic : IDisposable
-{
-    private readonly Stream audio;
-    private readonly SoundPlayer player;
-
-    internal CelebrationMusic()
-    {
-        audio = typeof(CelebrationMusic).Assembly.GetManifestResourceStream("Aida.wav");
-        if (audio == null) return;
-        player = new SoundPlayer(audio);
-        try { player.Load(); }
-        catch (Exception ex) { BreakLog.Write("Audio load failed: " + ex.Message); }
-    }
-
-    internal void Start()
-    {
-        if (player == null) return;
-        try { player.Play(); }
-        catch (Exception ex) { BreakLog.Write("Audio playback failed: " + ex.Message); }
-    }
-
-    public void Dispose()
-    {
-        if (player != null) { player.Stop(); player.Dispose(); }
-        if (audio != null) audio.Dispose();
     }
 }

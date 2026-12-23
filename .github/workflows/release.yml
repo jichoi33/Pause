@@ -2,7 +2,7 @@ name: Publish Pause
 on:
   push:
     branches: [main]
-    paths: ['Pause.cs', 'Updates.cs', 'Fanfare.cs', 'Build.cmd', 'Pause.ico', 'Install.cmd', 'RegisterResume.ps1', '.github/workflows/release.yml']
+    paths: ['Pause.cs', 'Updates.cs', 'Audio.cs', 'SoundDialog.cs', 'Chime.cs', 'Build.cmd', 'Pause.ico', 'Install.cmd', 'RegisterResume.ps1', '.github/workflows/release.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,6 +23,11 @@ jobs:
         run: |
           .\Build.cmd
           if ($LASTEXITCODE) { throw 'Build failed' }
+          $app = [Reflection.Assembly]::LoadFile("$pwd\Pause.exe")
+          if ((($app.GetManifestResourceNames() | Sort-Object) -join ',') -ne 'Chime.wav,MUSIC.md,NLayer.dll') { throw 'Unexpected embedded resources' }
+          $tone = $app.GetManifestResourceStream('Chime.wav')
+          if ((Get-FileHash -InputStream $tone).Hash -ne (Get-FileHash Chime.wav).Hash) { throw 'Unexpected chime' }
+          $tone.Dispose()
           $version = [Reflection.AssemblyName]::GetAssemblyName("$pwd\Pause.exe").Version.ToString(3)
           $tag = "v$version"
           gh release view $tag --json tagName

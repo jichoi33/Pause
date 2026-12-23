@@ -4,11 +4,17 @@ A minimal screen break timer for Windows 10 and 11. Choose 15, 30, 45, 60, 75 or
 
 ## Install
 
-Download [Pause-Windows.zip](https://github.com/jichoi33/Pause/releases/latest/download/Pause-Windows.zip), extract it and run Install.cmd. Open **Pause** on the desktop. Click **5-second test** to preview the break and completion screens immediately. Installation registers a per-user sign-in task. To build from source, run Build.cmd on Windows. See [Readme.txt](Readme.txt) for details and removal instructions.
+Download [Pause-Windows.zip](https://github.com/jichoi33/Pause/releases/latest/download/Pause-Windows.zip), extract it and run Install.cmd. Open **Pause** on the desktop. Click **5-second test** to preview the break and completion screens immediately. Installation registers a per-user sign-in task. Source builds need the .NET Framework 4.8 Developer Pack and internet access. Build.cmd verifies and embeds NLayer 1.16.0 from NuGet. See [Readme.txt](Readme.txt) for details and removal instructions.
 
 ## Update
 
-Choose **Check for Updates** in the duration picker. Confirm the version to download and restart. Pause verifies the release checksum and assembly version before replacing the executable. It contacts GitHub only when requested. The completion sound is a [synthesized excerpt of Verdi’s Aida](MUSIC.md).
+Choose **Check for Updates** in the duration picker. Confirm the version to download and restart. Pause verifies the release checksum and assembly version before replacing the executable. It contacts GitHub only when requested.
+
+## Celebration sound
+
+Click **Sound** and choose an MP3 or a mono/stereo PCM or 32-bit float WAV. Set volume (0% mutes), start and length in seconds (up to 300 seconds). Use **Preview** to listen, then **Save**. **Use default** selects the [original Crystal chime](MUSIC.md). **Cancel** discards edits.
+
+Pause keeps a local copy, playback clip and settings in %LOCALAPPDATA%\Pause\Sound, outside the installation. You can move the original after saving. App updates leave this folder intact. No audio is uploaded. Delete this folder with Pause closed to clear sound data.
 
 ## Publish
 
