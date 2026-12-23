@@ -1,10 +1,10 @@
 # Pause
 
-A minimal screen break timer for Windows 10 and 11. Choose 15, 30, 45, 60, 75 or 90 minutes. Pause shows the remaining time on all monitors, then celebrates the completed break.
+A minimal screen break timer for Windows 10 and 11. Choose 15, 30, 45, 60, 75 or 90 minutes, or type a custom duration from 1 to 1440 minutes. Pause shows the remaining time on all monitors, then celebrates the completed break.
 
 ## Install
 
-Download [Pause-Windows.zip](https://github.com/jichoi33/Pause/releases/latest/download/Pause-Windows.zip), extract it and run Install.cmd. Open **Pause** on the desktop. The five-second shortcut previews the break and completion screens. Installation registers a per-user sign-in task. To build from source, run Build.cmd on Windows. See [Readme.txt](Readme.txt) for details and removal instructions.
+Download [Pause-Windows.zip](https://github.com/jichoi33/Pause/releases/latest/download/Pause-Windows.zip), extract it and run Install.cmd. Open **Pause** on the desktop. Click **5-second test** to preview the break and completion screens immediately. Installation registers a per-user sign-in task. To build from source, run Build.cmd on Windows. See [Readme.txt](Readme.txt) for details and removal instructions.
 
 ## Update
 

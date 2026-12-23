@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyVersion("3.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("3.2.0.0")]
 
 // Windows/.NET Framework 4.x. Installer registers a per-user logon task.
 // No services or system policies are modified.
@@ -56,15 +56,24 @@ internal static class Program
                     if (!saved.HasValue)
                     {
                         if (resume) { BreakLog.Write("exit: no active block"); return; }
-                        int? minutes = AskForDuration();
-                        if (!minutes.HasValue) return;
-                        saved = DateTime.UtcNow.AddMinutes(minutes.Value);
-                        durationSeconds = minutes.Value * 60;
-                        BreakState.Save(saved.Value, durationSeconds);
-                        BreakLog.Write("new end=" + saved.Value.ToString("o"));
+                        using (DurationDialog dialog = new DurationDialog())
+                        {
+                            if (dialog.ShowDialog() != DialogResult.OK) return;
+                            test = dialog.IsTest;
+                            durationSeconds = test ? 5 : dialog.Minutes * 60;
+                        }
+                        if (!test)
+                        {
+                            saved = DateTime.UtcNow.AddSeconds(durationSeconds);
+                            BreakState.Save(saved.Value, durationSeconds);
+                            BreakLog.Write("new end=" + saved.Value.ToString("o"));
+                        }
                     }
-                    seconds = (saved.Value - DateTime.UtcNow).TotalSeconds;
-                    if (seconds <= 0) { ShowCompletion(durationSeconds); return; }
+                    if (saved.HasValue)
+                    {
+                        seconds = (saved.Value - DateTime.UtcNow).TotalSeconds;
+                        if (seconds <= 0) { ShowCompletion(durationSeconds); return; }
+                    }
                 }
                 using (BreakContext context = new BreakContext(seconds, test, durationSeconds))
                 {
@@ -87,20 +96,14 @@ internal static class Program
         using (CompletionContext context = new CompletionContext(durationSeconds))
             Application.Run(context);
     }
-
-    private static int? AskForDuration()
-    {
-        using (DurationDialog dialog = new DurationDialog())
-            return dialog.ShowDialog() == DialogResult.OK ? (int?)dialog.Minutes : null;
-    }
 }
 
 internal sealed class DurationDialog : Form
 {
     private const int DesignWidth = 456;
-    private const int DesignHeight = 366;
+    private const int DesignHeight = 442;
     private const int TitleHeight = 40;
-    private const int FooterTop = 306;
+    private const int FooterTop = 382;
     private const int Columns = 3;
     private const int TileWidth = 128;
 
@@ -119,6 +122,10 @@ internal sealed class DurationDialog : Form
     private readonly DurationOption[] options = new DurationOption[Durations.Length];
     private readonly CloseButton close;
 
+    internal const int MaxMinutes = 1440;
+    private readonly TextBox custom = new TextBox();
+    private readonly Label customLabel = new Label();
+    internal bool IsTest { get; private set; }
     internal int Minutes { get; private set; }
 
     internal DurationDialog()
@@ -161,16 +168,75 @@ internal sealed class DurationDialog : Form
             int minutes = Durations[i];
             DurationOption option = new DurationOption(minutes, optionFont,
                 new Rectangle(26 + i % Columns * 138, 152 + i / Columns * 72, TileWidth, 62), i);
-            option.CheckedChanged += delegate { if (option.Checked) Minutes = minutes; };
+            option.CheckedChanged += delegate
+            {
+                if (!option.Checked) return;
+                custom.Clear();
+                Minutes = minutes;
+                customLabel.ForeColor = Muted;
+                Invalidate();
+            };
             options[i] = option;
             Controls.Add(option);
         }
         options[0].Checked = true;
 
-        ActionButton cancel = new ActionButton("Cancel", false, new Rectangle(221, 320, 88, 32), Durations.Length);
+        customLabel.Text = "Custom duration (1–1440 min)";
+        customLabel.AutoSize = true;
+        customLabel.ForeColor = Muted;
+        customLabel.Location = new Point(24, 298);
+        customLabel.Click += delegate { custom.Focus(); };
+        Controls.Add(customLabel);
+        custom.AccessibleName = "Custom duration in minutes";
+        custom.BorderStyle = BorderStyle.None;
+        custom.BackColor = Surface;
+        custom.ForeColor = Ink;
+        custom.Font = optionFont;
+        custom.Bounds = new Rectangle(39, 329, 180, 25);
+        custom.TabIndex = 6;
+        custom.TextChanged += delegate
+        {
+            if (custom.TextLength > 0)
+            {
+                foreach (DurationOption option in options) option.Checked = false;
+                Minutes = 0;
+            }
+            customLabel.ForeColor = Muted;
+            Invalidate();
+        };
+        custom.GotFocus += delegate { Invalidate(); };
+        custom.LostFocus += delegate { Invalidate(); };
+        Controls.Add(custom);
+        Label unit = new Label { Text = "min", AutoSize = true, ForeColor = Muted,
+            Location = new Point(243, 332) };
+        unit.Click += delegate { custom.Focus(); };
+        Controls.Add(unit);
+
+        ActionButton preview = new ActionButton("5-second test", false, new Rectangle(302, 321, 128, 42), 7);
+        preview.BackColor = Surface;
+        preview.Click += delegate { IsTest = true; DialogResult = DialogResult.OK; };
+        Controls.Add(preview);
+        ActionButton cancel = new ActionButton("Cancel", false, new Rectangle(221, 396, 88, 32), 8);
         cancel.DialogResult = DialogResult.Cancel;
-        ActionButton start = new ActionButton("Start Break", true, new Rectangle(317, 320, 113, 32), Durations.Length + 1);
-        start.DialogResult = DialogResult.OK;
+        ActionButton start = new ActionButton("Start Break", true, new Rectangle(317, 396, 113, 32), 9);
+        start.Click += delegate
+        {
+            int value;
+            if (Minutes == 0)
+            {
+                if (!int.TryParse(custom.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out value)
+                    || value < 1 || value > MaxMinutes)
+                {
+                    customLabel.ForeColor = Color.FromArgb(184, 40, 40);
+                    custom.Focus();
+                    custom.SelectAll();
+                    Invalidate();
+                    return;
+                }
+                Minutes = value;
+            }
+            DialogResult = DialogResult.OK;
+        };
         Controls.Add(cancel);
         Controls.Add(start);
         AcceptButton = start;
@@ -182,9 +248,9 @@ internal sealed class DurationDialog : Form
     private void AddUpdateButton()
     {
         Button check = new Button {
-            Text = "Check for Updates", Bounds = new Rectangle(19, 320, 166, 32),
+            Text = "Check for Updates", Bounds = new Rectangle(19, 396, 166, 32),
             FlatStyle = FlatStyle.Flat, ForeColor = Accent, BackColor = Footer,
-            TextAlign = ContentAlignment.MiddleLeft, TabIndex = Durations.Length + 2
+            TextAlign = ContentAlignment.MiddleLeft, TabIndex = 10
         };
         check.FlatAppearance.BorderSize = 0;
         check.Click += delegate { RunUpdate(check, null); };
@@ -320,6 +386,12 @@ internal sealed class DurationDialog : Form
             g.DrawLine(divider, 0, footerTop, ClientSize.Width, footerTop);
         }
 
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        float scale = ClientSize.Width / (float)DesignWidth;
+        Color fieldEdge = customLabel.ForeColor != Muted ? customLabel.ForeColor :
+            (custom.Focused || Minutes == 0 ? Accent : Divider);
+        UiDrawing.FillRounded(g, new RectangleF(27 * scale, ScaleY(322), 264 * scale, ScaleY(40)),
+            9 * scale, Surface, fieldEdge);
         TextRenderer.DrawText(g, Text, Font, new Rectangle(0, 0, ClientSize.Width, titleHeight), Ink,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
         g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -545,7 +617,7 @@ internal static class BreakState
         string[] fields = File.ReadAllText(StatePath).Trim().Split('|');
         int duration;
         if (fields.Length == 2 && int.TryParse(fields[1], NumberStyles.None,
-            CultureInfo.InvariantCulture, out duration) && duration > 0 && duration <= 5400 && duration % 60 == 0)
+            CultureInfo.InvariantCulture, out duration) && duration > 0 && duration <= DurationDialog.MaxMinutes * 60 && duration % 60 == 0)
             durationSeconds = duration;
         long ticks;
         if (!long.TryParse(fields[0], NumberStyles.None,
@@ -899,6 +971,7 @@ internal sealed class BreakWindow : Form
     internal static string FormatAchievement(int seconds)
     {
         if (seconds <= 0) return "Break complete.";
+        if (seconds == 60) return "1 minute away from your PC.";
         if (seconds == 5) return "5 seconds away from your PC.";
         return (seconds / 60).ToString(CultureInfo.InvariantCulture) + " minutes away from your PC.";
     }

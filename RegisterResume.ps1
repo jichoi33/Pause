@@ -15,7 +15,7 @@ try {
     $action = New-ScheduledTaskAction -Execute $exe -Argument '--resume' -WorkingDirectory $AppDirectory
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User $UserSid
     $principal = New-ScheduledTaskPrincipal -UserId $UserSid -LogonType Interactive -RunLevel Limited
-    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 25)
     Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description 'Resume an existing Pause session at sign-in. Never start a new block.' -Force | Out-Null
     $verified = Get-ScheduledTask -TaskName $taskName
     if ($verified.State -eq 'Disabled') { throw 'The resume task is disabled.' }

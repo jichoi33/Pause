@@ -1,12 +1,12 @@
-Pause 3.1 for Windows 10 and 11
+Pause 3.2 for Windows 10 and 11
 
 Extract the ZIP and run Install.cmd after your current break ends.
 The release includes Pause.exe. Source builds use the Windows .NET Framework compiler.
 Approve the Windows prompt if needed to update the logon task.
 
-Open Pause on the desktop. Choose 15, 30, 45, 60, 75 or 90 minutes.
+Open Pause on the desktop. Choose a preset or enter 1 to 1440 whole minutes.
 Click Start Break or press Enter. Before starting, you can click Cancel or
-press Escape to close the picker. Try Pause - 5 second test for a preview.
+press Escape to close the picker. Click 5-second test for an immediate preview without saving a session.
 
 During a break, the countdown covers all monitors. Pause blocks ordinary
 keyboard and mouse input. There is no in-app shortcut to end a break early.
